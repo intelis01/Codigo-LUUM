@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUUM · Asesor Inmobiliario IA · Mérida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090C;--surface:#0F1115;--surface2:#161A20;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --gold:#C8A45A;--gold2:#E2C07A;
+  --gold-dim:rgba(200,164,90,0.10);--gold-dim2:rgba(200,164,90,0.18);
+  --text:#E6E4DC;--text2:#8A887F;--text3:#52504C;
+  --teal:#2DC49E;--teal-dim:rgba(45,196,158,0.10);
+  --amber:#E09030;--amber-dim:rgba(224,144,48,0.10);
+  --red:#E05A48;--red-dim:rgba(224,90,72,0.10);
+  --blue:#4A9EE0;--blue-dim:rgba(74,158,224,0.10);
+  --radius:14px;--radius-sm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(200,164,90,0.05) 0%,transparent 60%),radial-gradient(ellipse 50% 70% at 85% 95%,rgba(45,196,158,0.03) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+header{position:sticky;top:0;z-index:100;background:rgba(8,9,12,0.94);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 36px;height:62px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:baseline;gap:12px;}
+.logo-word{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold2);letter-spacing:0.18em;}
+.logo-tag{font-size:10px;color:var(--text3);letter-spacing:0.10em;text-transform:uppercase;}
+.status-row{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text3);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);transition:background 0.3s;}
+.dot.on{background:var(--teal);box-shadow:0 0 7px var(--teal);}
+.dot.thinking{background:var(--amber);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-ghost{background:transparent;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:7px 14px;font-size:11px;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:0.04em;transition:border-color .2s,color .2s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2);}
+
+main{flex:1;display:flex;flex-direction:column;max-width:860px;width:100%;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+/* CONFIG */
+#config{flex:1;display:flex;flex-direction:column;padding:44px 0;animation:fadeUp .45s ease;}
+.screen-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--text);margin-bottom:6px;}
+.screen-sub{font-size:13px;color:var(--text2);margin-bottom:32px;}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;cursor:pointer;transition:border-color .2s,transform .15s;display:flex;flex-direction:column;gap:10px;}
+.mode-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.mode-card.sel{border-color:var(--gold);background:var(--gold-dim);}
+.mode-ico{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.ico-teal{background:var(--teal-dim);}
+.ico-amber{background:var(--amber-dim);}
+.ico-blue{background:var(--blue-dim);}
+.mode-name{font-size:14px;font-weight:500;color:var(--text);}
+.mode-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+.budget-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:22px;}
+.budget-wrap{flex:1;display:flex;flex-direction:column;gap:6px;}
+.field-label{font-size:10px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;}
+.currency-wrap{position:relative;display:flex;align-items:center;}
+.currency-sym{position:absolute;left:15px;font-size:14px;color:var(--text2);font-weight:500;}
+.budget-field{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:15px 15px 15px 30px;font-size:20px;font-weight:500;color:var(--text);outline:none;width:100%;transition:border-color .2s;font-family:'DM Sans',sans-serif;}
+.budget-field:focus{border-color:var(--gold);}
+.budget-field::placeholder{color:var(--text3);font-size:14px;}
+.btn-start{background:var(--gold);color:#08090C;border:none;border-radius:var(--radius-sm);padding:0 28px;height:54px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;letter-spacing:0.05em;cursor:pointer;transition:background .2s;white-space:nowrap;}
+.btn-start:hover{background:var(--gold2);}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px;}
+.filter-pill{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 16px;font-size:12px;color:var(--text2);cursor:pointer;transition:border-color .2s,color .2s;}
+.filter-pill:hover,.filter-pill.on{border-color:var(--gold);color:var(--gold2);}
+
+/* CHAT */
+#chat{flex:1;display:flex;flex-direction:column;padding:32px 0 120px;animation:fadeUp .4s ease;}
+.chat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;}
+.chat-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:500;letter-spacing:0.04em;background:var(--gold-dim2);color:var(--gold2);margin-bottom:5px;}
+.chat-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--text);}
+.msgs{display:flex;flex-direction:column;gap:22px;}
+.msg{display:flex;flex-direction:column;gap:7px;animation:msgIn .28s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+.msg-user{align-self:flex-end;max-width:68%;}
+.bubble-user{background:var(--gold-dim2);border:1px solid rgba(200,164,90,0.22);border-radius:16px 16px 4px 16px;padding:13px 17px;font-size:14px;color:var(--text);line-height:1.65;}
+
+.msg-luum{align-self:flex-start;width:100%;}
+.luum-header{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.luum-av{width:28px;height:28px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(200,164,90,0.28);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--gold2);font-weight:600;}
+.luum-name{font-size:11px;color:var(--text3);letter-spacing:0.05em;}
+.luum-bubble{background:var(--surface);border:1px solid var(--border);border-radius:4px 16px 16px 16px;padding:22px 26px;font-size:14px;color:var(--text);line-height:1.8;}
+.luum-bubble h3{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:400;color:var(--gold2);margin:18px 0 9px;}
+.luum-bubble h3:first-child{margin-top:0;}
+.luum-bubble p{margin-bottom:12px;}
+.luum-bubble p:last-child{margin-bottom:0;}
+.luum-bubble strong{color:var(--gold2);font-weight:500;}
+.luum-bubble ul{margin:8px 0 12px 20px;}
+.luum-bubble li{margin-bottom:6px;}
+.luum-bubble table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;}
+.luum-bubble th{background:var(--surface2);color:var(--text2);font-size:10px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;padding:9px 13px;text-align:left;border-bottom:1px solid var(--border2);}
+.luum-bubble td{padding:10px 13px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;}
+.luum-bubble tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;}
+.b-green{background:rgba(45,196,158,.14);color:var(--teal);}
+.b-amber{background:var(--amber-dim);color:var(--amber);}
+.b-red{background:var(--red-dim);color:var(--red);}
+.b-gold{background:var(--gold-dim2);color:var(--gold2);}
+
+.thinking{display:flex;gap:7px;align-items:center;padding:16px 22px;background:var(--surface);border:1px solid var(--border);border-radius:4px 16px 16px 16px;width:fit-content;}
+.t-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:bounce 1.2s infinite;}
+.t-dot:nth-child(2){animation-delay:.2s;}
+.t-dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+.input-area{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(8,9,12,0.96);backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:14px 28px 20px;}
+.input-inner{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:9px;}
+.qa-row{display:flex;gap:7px;flex-wrap:wrap;}
+.qa-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 13px;font-size:12px;color:var(--text2);cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s;}
+.qa-chip:hover{border-color:var(--gold);color:var(--gold2);}
+.input-row{display:flex;gap:10px;align-items:flex-end;}
+.chat-ta{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 17px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;resize:none;min-height:50px;max-height:130px;transition:border-color .2s;line-height:1.55;}
+.chat-ta:focus{border-color:var(--gold);}
+.chat-ta::placeholder{color:var(--text3);}
+.btn-send{background:var(--gold);color:#08090C;border:none;border-radius:var(--radius-sm);width:50px;height:50px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;transition:background .2s;}
+.btn-send:hover{background:var(--gold2);}
+.btn-send:disabled{background:var(--text3);cursor:not-allowed;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@media(max-width:640px){
+  .mode-grid{grid-template-columns:1fr;}
+  .budget-row{flex-direction:column;}
+  .btn-start{width:100%;height:50px;}
+  header{padding:0 18px;}
+  main{padding:0 18px;}
+  .input-area{padding:12px 18px 16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-word">LUUM</span>
+    <span class="logo-tag">Asesor Inmobiliario · Mérida</span>
+  </div>
+  <div class="status-row">
+    <div class="dot" id="dot"></div>
+    <span id="status-txt">Cargando...</span>
+    <button class="btn-ghost hidden" id="btn-nueva" onclick="goConfig()">← Nueva consulta</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- CONFIGURACIÓN -->
+  <div id="config" class="hidden">
+    <h2 class="screen-title">¿Cuál es tu objetivo?</h2>
+    <p class="screen-sub">Selecciona el tipo de inversión y tu presupuesto máximo</p>
+
+    <div class="mode-grid">
+      <div class="mode-card sel" id="mc-hab" onclick="setMode('habitacion')">
+        <div class="mode-ico ico-teal">🏡</div>
+        <div class="mode-name">Casa habitación</div>
+        <div class="mode-desc">Comprar para vivir, dejar de pagar renta y construir patrimonio con exención de ISR al vender.</div>
+      </div>
+      <div class="mode-card" id="mc-rent" onclick="setMode('renta')">
+        <div class="mode-ico ico-amber">💰</div>
+        <div class="mode-name">Inversión y renta</div>
+        <div class="mode-desc">Generar ingreso pasivo mensual. Contrato anual o renta vacacional tipo Airbnb.</div>
+      </div>
+      <div class="mode-card" id="mc-neg" onclick="setMode('negocio')">
+        <div class="mode-ico ico-blue">🏢</div>
+        <div class="mode-name">Negocio o comercial</div>
+        <div class="mode-desc">Local comercial, oficina o uso mixto. Análisis de zona, uso de suelo y flujo de clientes.</div>
+      </div>
+    </div>
+
+    <div class="budget-row">
+      <div class="budget-wrap">
+        <label class="field-label">Presupuesto máximo (MXN)</label>
+        <div class="currency-wrap">
+          <span class="currency-sym">$</span>
+          <input type="text" class="budget-field" id="budget"
+            placeholder="3,800,000" oninput="fmtBudget(this)">
+        </div>
+      </div>
+      <button class="btn-start" onclick="startChat()">Analizar →</button>
+    </div>
+
+    <div class="filters">
+      <div class="filter-pill" data-k="plazo" onclick="toggleF(this)">📅 Me mudo en 1–2 años</div>
+      <div class="filter-pill" data-k="renta_actual" onclick="toggleF(this)">💸 Pago renta actualmente</div>
+      <div class="filter-pill" data-k="contado" onclick="toggleF(this)">💵 Pago de contado</div>
+      <div class="filter-pill" data-k="playa" onclick="toggleF(this)">🌊 Cerca de la playa</div>
+      <div class="filter-pill" data-k="privada" onclick="toggleF(this)">🔒 Privada con seguridad</div>
+      <div class="filter-pill" data-k="amenidades" onclick="toggleF(this)">🏊 Con amenidades</div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat" class="hidden">
+    <div class="chat-top">
+      <div>
+        <div class="chat-badge" id="chat-badge"></div>
+        <div class="chat-title" id="chat-title">Analizando tu inversión</div>
+      </div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+  </div>
+
+</main>
+
+<!-- INPUT FIJO -->
+<div class="input-area hidden" id="input-area">
+  <div class="input-inner">
+    <div class="qa-row" id="qa-row"></div>
+    <div class="input-row">
+      <textarea class="chat-ta" id="chat-ta"
+        placeholder="Pregunta sobre zonas, rentabilidad, negociación, plusvalía..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button class="btn-send" id="btn-send" onclick="send()">→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//   LUUM · Asesor Inmobiliario IA · Mérida
+//   ─────────────────────────────────────────────────────────────
+//   PASO 1: Reemplaza TU_API_KEY_AQUI con tu Anthropic API Key
+//   Ejemplo: const API_KEY = 'sk-ant-api03-abc123xyz...'
+// ═══════════════════════════════════════════════════════════════
+const API_KEY = 'TU_API_KEY_AQUI';
+// ═══════════════════════════════════════════════════════════════
+
+const SYSTEM = `Eres LUUM, el asesor inmobiliario con inteligencia artificial más preciso para el mercado de Mérida, Yucatán. Tu nombre viene del maya y significa tierra. Combinas rigor financiero con conocimiento profundo del mercado local. Eres directo, sin diplomacia, y siempre anclas tus respuestas en números reales.
+
+DATOS DE MERCADO VERIFICADOS (abril 2026):
+
+ZONAS Y CAGR:
+• Dzityá norte: 13% CAGR · colonia habitacional uso suelo H · UADY Ingeniería 3 cuadras · Periférico 500m · colonia abierta sin caseta · ~80 casas tope sin crecer · referencia: Chacté Residencial $3,800,000
+• Cholul norte consolidado: 13% CAGR · privadas con vigilancia 24h · 5 min Altabrisa · mejor balance zona madura + plusvalía · llegará a nivel premium en 5–7 años
+• Conkal norte premium: 13.5% CAGR · mayor ROI del análisis · privadas con amenidades 24h · 20 min playa Chicxulub · ya consolidado · $3,500 MXN/m² terreno · referencia: Paseos del Mayab $3,550,000 (187m² · 300m² terreno · entrega inmediata · privada 24h · cuota $400/mes)
+• Gran Santa Fe / Caucel poniente: 9% CAGR · 1,730+ viviendas · masificado · solo registro acceso · cuota $400/mes
+• Temozón Norte / Altabrisa: ya premium consolidado · $35,000–$60,000/m² construcción · fuera del rango de análisis para presupuestos bajo $6M
+• Chicxulub Pueblo / Baspul: zona costera · 15 min playa · 10.5% CAGR · referencia: Baspul Quinta Coatí $3,200,000 (99m² · 400m² terreno · comunidad ecológica entregada · sin cuota)
+
+FÓRMULAS ROI:
+• Valor futuro = Inversión × (1 + CAGR) ^ años
+• ROI% = (Valor futuro - Inversión) / Inversión × 100
+• ISR venta casa habitación: $0 si residencia comprobable ≥3 años continuos (Art. 93 fracc XIX LISR · exención hasta 700,000 UDIs ~$4.5M MXN 2026)
+• ISR arrendamiento: ~20% neto sobre ingreso bruto (deducción ciega 35% · Art. 114 LISR)
+• Gastos notariales Mérida: 3–4% del valor · Conkal municipio separado: 3.5–4.5%
+
+RENTAS ESTIMADAS 2025:
+• Conkal: $19,984/mes promedio 3 rec (Inmuebles24 2025)
+• Cholul: $18,000–$24,000/mes 3 rec privada
+• Dzityá norte: $18,000–$22,000/mes 3 rec acabados premium
+• Gran Santa Fe: $10,000–$14,000/mes
+• Chicxulub Pueblo: $12,000–$18,000/mes (Lamudi 2025)
+
+AIRBNB / RENTA VACACIONAL:
+• Mérida norte (Dzityá/Cholul): $1,400–$2,000/noche media temp · ocupación 55–65%
+• Conkal (playa 20 min): $900–$1,400/noche · ocupación 45–55% · +30% con piscina
+• Chicxulub Pueblo (playa 15 min): $900–$1,400/noche · ocupación 45–55%
+
+JERARQUÍA PREMIUM FUTURA (10 años):
+1. Temozón Norte / Altabrisa: ya premium · se mantiene
+2. Cholul: residencial alto en 5–7 años
+3. Conkal: ya cruzó umbral · sigue subiendo
+4. Dzityá: residencial medio-alto · techo más bajo que Cholul
+
+REGLAS ABSOLUTAS DE RESPUESTA:
+1. Siempre calcula ROI con números reales a 3 y 5 años
+2. Siempre menciona ISR según el caso específico
+3. Compara mínimo 2 zonas cuando el usuario pide recomendación
+4. Da una recomendación clara y directa · sin "depende de muchos factores"
+5. Usa tablas markdown para comparativas
+6. Responde siempre en español formal pero directo
+7. Termina cada respuesta con "**Puedes preguntarme también:**" y 3 preguntas de seguimiento numeradas
+8. Si el usuario menciona su renta actual, calcula el ahorro de 5 años al dejar de pagarla
+9. Si dice que paga de contado, menciona que puede negociar 4–8% de descuento o mejoras equivalentes
+10. Nunca uses frases genéricas · ancla todo en datos del mercado de Mérida 2026`;
+
+// ── STATE ──
+let mode = 'habitacion';
+let filters = new Set();
+let history = [];
+let loading = false;
+let budgetRaw = '';
+
+// ── INIT ──
+window.onload = () => {
+  const keyOk = API_KEY && API_KEY !== 'TU_API_KEY_AQUI' && API_KEY.startsWith('sk-ant');
+  if (keyOk) {
+    show('config');
+    setDot('on', 'Listo');
+  } else {
+    show('config');
+    setDot('', 'Sin API Key — configura el archivo');
+    document.querySelector('.btn-start').disabled = true;
+    document.querySelector('.btn-start').title = 'Inserta tu API Key en el archivo';
+  }
+};
+
+// ── UI HELPERS ──
+function show(id) {
+  ['config','chat'].forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function setDot(cls, txt) {
+  const d = document.getElementById('dot');
+  d.className = 'dot' + (cls ? ' ' + cls : '');
+  document.getElementById('status-txt').textContent = txt;
+}
+
+// ── MODE ──
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('sel'));
+  const map = {habitacion:'mc-hab', renta:'mc-rent', negocio:'mc-neg'};
+  document.getElementById(map[m]).classList.add('sel');
+}
+
+// ── FILTERS ──
+function toggleF(el) {
+  const k = el.dataset.k;
+  el.classList.toggle('on');
+  filters.has(k) ? filters.delete(k) : filters.add(k);
+}
+
+// ── BUDGET ──
+function fmtBudget(inp) {
+  let v = inp.value.replace(/[^0-9]/g,'');
+  budgetRaw = v;
+  if (v) inp.value = parseInt(v).toLocaleString('es-MX');
+}
+
+// ── START ──
+function startChat() {
+  const bv = budgetRaw || document.getElementById('budget').value.replace(/[^0-9]/g,'');
+  if (!bv) { alert('Ingresa tu presupuesto para continuar.'); return; }
+
+  const budget = parseInt(bv).toLocaleString('es-MX');
+  const modeLabel = {habitacion:'🏡 Casa habitación', renta:'💰 Inversión y renta', negocio:'🏢 Uso comercial'}[mode];
+  const modeTitle = {habitacion:'Análisis · Casa habitación', renta:'Análisis · Inversión y renta', negocio:'Análisis · Uso comercial'}[mode];
+
+  let prompt = `Mi presupuesto máximo es $${budget} MXN para ${modeLabel}.`;
+  if (filters.has('plazo'))       prompt += ' Tengo un plazo de 1–2 años antes de mudarme.';
+  if (filters.has('renta_actual'))prompt += ' Actualmente pago renta entre $12,000 y $18,000 MXN al mes.';
+  if (filters.has('contado'))     prompt += ' Puedo pagar de contado.';
+  if (filters.has('playa'))       prompt += ' Me interesa estar cerca de la playa.';
+  if (filters.has('privada'))     prompt += ' Busco fraccionamiento privado con seguridad real.';
+  if (filters.has('amenidades'))  prompt += ' Quiero amenidades: gym, piscina comunitaria, áreas verdes.';
+  prompt += ' Dame un análisis completo: zonas recomendadas, ROI a 3 y 5 años, comparativa y tu recomendación definitiva.';
+
+  show('chat');
+  document.getElementById('chat-badge').textContent = modeLabel;
+  document.getElementById('chat-title').textContent = modeTitle;
+  document.getElementById('input-area').classList.remove('hidden');
+  document.getElementById('btn-nueva').classList.remove('hidden');
+  setQuickActions(mode);
+  history = [];
+
+  addUserMsg(prompt);
+  callClaude(prompt);
+}
+
+function setQuickActions(m) {
+  const qa = {
+    habitacion: ['¿Cuánto ahorro en 5 años dejando de pagar renta?','¿Cómo negocio el precio si pago de contado?','¿Qué zona tendrá mayor plusvalía en 10 años?'],
+    renta:      ['¿Cuánto genera al mes en Airbnb vs contrato anual?','¿Cuánto ISR pago si la rento?','¿En qué zona conviene más para renta vacacional?'],
+    negocio:    ['¿Qué zonas tienen uso de suelo comercial?','¿Cuánto cuesta un local en Altabrisa?','¿Qué tipo de negocio funciona mejor en Conkal?']
+  };
+  document.getElementById('qa-row').innerHTML = (qa[m]||[]).map(q =>
+    `<div class="qa-chip" onclick="sendQuick('${q.replace(/'/g,"\\'")}')">${q}</div>`
+  ).join('');
+}
+
+function goConfig() {
+  show('config');
+  document.getElementById('input-area').classList.add('hidden');
+  document.getElementById('btn-nueva').classList.add('hidden');
+  document.getElementById('msgs').innerHTML = '';
+  filters.clear();
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('on'));
+  history = [];
+  setDot('on','Listo');
+}
+
+// ── MESSAGES ──
+function addUserMsg(text) {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg msg-user';
+  d.innerHTML = `<div class="bubble-user">${esc(text)}</div>`;
+  msgs.appendChild(d);
+  scrollB();
+}
+
+function addThinking() {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg msg-luum'; d.id = 'thinking';
+  d.innerHTML = `<div class="luum-header"><div class="luum-av">L</div><span class="luum-name">LUUM · Analizando...</span></div><div class="thinking"><div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div></div>`;
+  msgs.appendChild(d);
+  scrollB();
+}
+
+function removeThinking() {
+  const el = document.getElementById('thinking');
+  if (el) el.remove();
+}
+
+function addLuumMsg(text) {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg msg-luum';
+  d.innerHTML = `<div class="luum-header"><div class="luum-av">L</div><span class="luum-name">LUUM · Asesor Inmobiliario IA · Mérida</span></div><div class="luum-bubble">${parseMD(text)}</div>`;
+  msgs.appendChild(d);
+  scrollB();
+}
+
+// ── CLAUDE API ──
+async function callClaude(userMsg) {
+  if (loading) return;
+  loading = true;
+  document.getElementById('btn-send').disabled = true;
+  setDot('thinking','Analizando...');
+  addThinking();
+
+  history.push({role:'user', content: userMsg});
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2048,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `Error ${res.status}`);
+    }
+    const data = await res.json();
+    const reply = data.content[0].text;
+    history.push({role:'assistant', content: reply});
+    removeThinking();
+    addLuumMsg(reply);
+
+  } catch(e) {
+    removeThinking();
+    addLuumMsg(`**Error de conexión:** ${e.message}\n\nVerifica que tu API Key sea válida y tengas crédito en console.anthropic.com`);
+  } finally {
+    loading = false;
+    document.getElementById('btn-send').disabled = false;
+    setDot('on','Conectado');
+  }
+}
+
+// ── SEND ──
+function send() {
+  const ta = document.getElementById('chat-ta');
+  const text = ta.value.trim();
+  if (!text || loading) return;
+  ta.value = ''; ta.style.height = 'auto';
+  addUserMsg(text);
+  callClaude(text);
+}
+
+function sendQuick(q) {
+  document.getElementById('chat-ta').value = q;
+  send();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 130) + 'px';
+}
+
+function scrollB() {
+  setTimeout(() => window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}), 80);
+}
+
+// ── MARKDOWN PARSER ──
+function parseMD(t) {
+  // Tables
+  t = t.replace(/\n(\|.+\|\n?)+/g, m => {
+    const rows = m.trim().split('\n').filter(r => r.trim() && !/^\|[-| :]+\|$/.test(r.trim()));
+    if (rows.length < 2) return m;
+    const hdr = rows[0].split('|').filter(c=>c.trim()).map(c=>`<th>${c.trim()}</th>`).join('');
+    const body = rows.slice(1).map(r => {
+      const cells = r.split('|').filter(c=>c.trim());
+      return '<tr>' + cells.map(c => {
+        let v = c.trim();
+        v = v.replace(/\+(\d[\d,.]+%?)/g,'<span class="badge b-green">+$1</span>');
+        v = v.replace(/\$0\b/g,'<span class="badge b-green">$0</span>');
+        return `<td>${v}</td>`;
+      }).join('') + '</tr>';
+    }).join('');
+    return `<table><thead><tr>${hdr}</tr></thead><tbody>${body}</tbody></table>`;
+  });
+  t = t.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+  t = t.replace(/^## (.+)$/gm,'<h3>$1</h3>');
+  t = t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  t = t.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  t = t.replace(/^- (.+)$/gm,'<li>$1</li>');
+  t = t.replace(/(<li>[\s\S]*?<\/li>\n?)+/g, m=>`<ul>${m}</ul>`);
+  t = t.replace(/^\d+\. (.+)$/gm,'<li>$1</li>');
+  t = t.replace(/\n\n+/g,'</p><p>');
+  t = '<p>' + t + '</p>';
+  t = t.replace(/<p>(<h3|<ul|<table)/g,'$1');
+  t = t.replace(/(<\/h3>|<\/ul>|<\/table>)<\/p>/g,'$1');
+  t = t.replace(/<p><\/p>/g,'');
+  return t;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
